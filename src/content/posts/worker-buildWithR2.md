@@ -1,7 +1,7 @@
 ---
 title: 基于 Cloudflare 的自动化静态内容发布
 published: 2026-11-19
-updated: 2026-11-26
+updated: 2026-11-27
 description: 通过R2保存构建静态资源时需要的内容，在平台同时依赖Queue和remote仓库获得更快更及时的构建
 tags:
   - Cloudflare
@@ -18,7 +18,7 @@ draft: false
 ## 流程图
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph Cloudflare
         B -->|生产| queue
         queue[Queue] -->|消费| D
@@ -71,9 +71,9 @@ wrangler r2 bucket notification create [桶名称] \
 ### Worker 消费 Queue
 在配置文件内绑定队列和消费设置，由于 Worker 的机制不能直接消费 **Workers Builds** ，所以需要当收到 **Queue** 消息时的函数，直接 POST 在设置页里钩子来间接的触发
 
-::: code-group
+::: code-group labels=[wrangler.jsonc,worker.js]
 
-```json title="wrangler.jsonc"
+```json
 {
   // ...
   "queues": {
@@ -89,7 +89,7 @@ wrangler r2 bucket notification create [桶名称] \
 }
 ```
 
-```javascript title="worker.js"
+```javascript
 export default {
   async queue(batch, env, ctx) {
     console.log(`Received ${batch.messages.length} R2 update notifications, preparing to trigger build...`);
@@ -121,7 +121,7 @@ export default {
 
 ## git 备份策略
 
-在 Workers Builds 中实现自动备份时，会面临构建环境的浅克隆限制。环境默认不包含完整历史，初次`git merge`能够成功，因为`content`没有历史提交可以直接指向主分支提交，但下次进行会因为`content`的新提交没有直接联系，git 不允许合并两个完全没有共同提交历史的分支，以防止误操作。因为merge有各种不确定的因素，改用更直接的提交方式。
+在 Workers Builds 中实现自动备份时，会面临构建环境的浅克隆限制。环境默认不包含完整历史，初次 `git merge` 能够成功，因为 `content` 没有历史提交可以直接指向主分支提交，但下次进行会因为 `content` 的新提交没有直接联系，git 不允许合并两个完全没有共同提交历史的分支，以防止误操作。因为merge有各种不确定的因素，改用更直接的提交方式。
 
 为了保持备份分支 `content` 的纯粹，我们需要在两种情况下做出不同的流程
 
@@ -181,6 +181,4 @@ git push -f origin content || echo "Push failed, continuing deployment..."
 echo "Done!"
 ```
 
-
-
-至于`pull-r2.js`的内容就省略不记了，这是将 R2 下载后放置到`src/content/`的内容。经过编写后可以根据`content`查看改动历史，同时省去了繁琐的本地手动提交。
+至于 `pull-r2.js` 的内容就省略不记了，这是将 R2 下载后放置到 `src/content/` 的内容。构建脚本可以 push，同时省去了繁琐的 git 手动提交。

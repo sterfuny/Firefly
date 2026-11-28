@@ -6,7 +6,7 @@ tags:
   - Blog
   - Obsidian
 category: 评测
-draft: false
+draft: true
 ---
 经过网络挖掘后，才发现这不是一个简单的 markdown 编辑器，如同 vscode 一样的社区**插件市场**，插件都是发布前渲染过的，插件核心是两个文件 js 和 css，这样节省了文件 io。
 
