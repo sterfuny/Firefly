@@ -34,7 +34,7 @@ flowchart TD
     
     subgraph local
         content([content])
-        src([stc])
+        src([src])
     end
     
     content ==>|上传| B
